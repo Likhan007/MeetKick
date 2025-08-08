@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Meet Auto Leave - Debug Page</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .debug-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .debug-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+
+        .debug-button:hover {
+            background: #45a049;
+        }
+
+        .debug-button.danger {
+            background: #f44336;
+        }
+
+        .debug-button.danger:hover {
+            background: #da190b;
+        }
+
+        .debug-output {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.green {
+            background: #4CAF50;
+        }
+
+        .status-indicator.red {
+            background: #f44336;
+        }
+
+        .status-indicator.orange {
+            background: #FF9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Google Meet Auto Leave - Debug Page</h1>
+        
+        <div class="debug-section">
+            <h3>Instructions</h3>
+            <ol>
+                <li>Open this page in one tab</li>
+                <li>Open Google Meet in another tab and join a meeting</li>
+                <li>Come back to this page and click "Scan Google Meet Page"</li>
+                <li>This will show you what elements the extension can detect</li>
+            </ol>
+        </div>
+
+        <div class="debug-section">
+            <h3>Debug Actions</h3>
+            <button class="debug-button" onclick="scanGoogleMeetPage()">Scan Google Meet Page</button>
+            <button class="debug-button" onclick="testParticipantDetection()">Test Participant Detection</button>
+            <button class="debug-button" onclick="clearOutput()">Clear Output</button>
+            <button class="debug-button danger" onclick="simulateGoogleMeetElements()">Simulate Google Meet Elements</button>
+        </div>
+
+        <div class="debug-section">
+            <h3>Debug Output</h3>
+            <div id="debug-output" class="debug-output">Click a debug button to start...</div>
+        </div>
+
+        <div class="debug-section">
+            <h3>Extension Status</h3>
+            <div id="extension-status">Checking extension status...</div>
+        </div>
+    </div>
+
+    <script src="debug.js"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Meet Auto Leave - Test Page</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .test-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+
+        .test-button:hover {
+            background: #45a049;
+        }
+
+        .test-button.danger {
+            background: #f44336;
+        }
+
+        .test-button.danger:hover {
+            background: #da190b;
+        }
+
+        .status {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-family: monospace;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Google Meet Auto Leave - Test Page</h1>
+        
+        <div class="instructions">
+            <h3>How to Test the Extension:</h3>
+            <ol>
+                <li><strong>Install the Extension:</strong> Load it in Chrome's developer mode</li>
+                <li><strong>Open this page:</strong> Keep this test page open</li>
+                <li><strong>Open Google Meet:</strong> Go to meet.google.com in a new tab</li>
+                <li><strong>Check the Extension:</strong> Click the extension icon to see the popup</li>
+                <li><strong>Test the Toggle:</strong> Try enabling/disabling the monitoring</li>
+                <li><strong>Monitor Console:</strong> Open DevTools to see extension logs</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>Extension Status Check</h3>
+            <p>Click the button below to check if the extension is properly loaded:</p>
+            <button class="test-button" onclick="checkExtension()">Check Extension Status</button>
+            <div id="extension-status" class="status">Click the button to check extension status...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>Simulate Google Meet Elements</h3>
+            <p>These buttons simulate Google Meet participant counts for testing:</p>
+            <button class="test-button" onclick="simulateParticipants(8)">Simulate 8 Participants</button>
+            <button class="test-button" onclick="simulateParticipants(12)">Simulate 12 Participants</button>
+            <button class="test-button" onclick="simulateParticipants(3)">Simulate 3 Participants (Should Trigger)</button>
+            <button class="test-button danger" onclick="simulateMeetingEnd()">Simulate Meeting End</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Extension Features Test</h3>
+            <p>Test the extension's core functionality:</p>
+            <button class="test-button" onclick="testToggle()">Test Toggle Function</button>
+            <button class="test-button" onclick="testStatus()">Test Status Function</button>
+            <div id="test-results" class="status">Test results will appear here...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>Console Logs</h3>
+            <p>Open Chrome DevTools (F12) and check the Console tab for extension logs:</p>
+            <div class="status">
+                <strong>Expected Logs:</strong><br>
+                • "Google Meet Auto Leave: Extension activated"<br>
+                • "Google Meet Auto Leave: Monitoring ENABLED/DISABLED"<br>
+                • "Google Meet Auto Leave: Participant count: X"<br>
+                • "Google Meet Auto Leave: Closing Google Meet tab..." (when triggered)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkExtension() {
+            const statusDiv = document.getElementById('extension-status');
+            
+            // Check if extension is installed
+            if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id) {
+                statusDiv.innerHTML = `
+                    <strong>✅ Extension Detected!</strong><br>
+                    Extension ID: ${chrome.runtime.id}<br>
+                    Status: Active and running
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <strong>❌ Extension Not Found</strong><br>
+                    Make sure the extension is installed and enabled in Chrome
+                `;
+            }
+        }
+
+        function simulateParticipants(count) {
+            // Create a fake participant count element
+            const fakeElement = document.createElement('div');
+            fakeElement.setAttribute('data-tooltip', 'See everyone');
+            fakeElement.setAttribute('aria-label', `${count} participants`);
+            fakeElement.textContent = `${count} participants`;
+            fakeElement.style.display = 'none';
+            
+            document.body.appendChild(fakeElement);
+            
+            console.log(`Test: Simulated ${count} participants`);
+            
+            // Remove after a short delay
+            setTimeout(() => {
+                document.body.removeChild(fakeElement);
+            }, 1000);
+        }
+
+        function simulateMeetingEnd() {
+            // Create fake meeting end elements
+            const endButton = document.createElement('button');
+            endButton.setAttribute('aria-label', 'End call');
+            endButton.textContent = 'End call';
+            endButton.style.display = 'none';
+            
+            const endMessage = document.createElement('div');
+            endMessage.textContent = 'Call ended';
+            endMessage.style.display = 'none';
+            
+            document.body.appendChild(endButton);
+            document.body.appendChild(endMessage);
+            
+            console.log('Test: Simulated meeting end');
+            
+            // Remove after a short delay
+            setTimeout(() => {
+                document.body.removeChild(endButton);
+                document.body.removeChild(endMessage);
+            }, 1000);
+        }
+
+        function testToggle() {
+            const resultsDiv = document.getElementById('test-results');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                chrome.runtime.sendMessage({action: 'getStatus'}, function(status) {
+                    if (status) {
+                        resultsDiv.innerHTML = `
+                            <strong>✅ Toggle Test Successful!</strong><br>
+                            Current Status: ${status.enabled ? 'ENABLED' : 'DISABLED'}<br>
+                            Participant Count: ${status.participantCount || 'Not detected'}<br>
+                            Meeting Duration: ${Math.round(status.meetingDuration / 1000)}s
+                        `;
+                    } else {
+                        resultsDiv.innerHTML = `
+                            <strong>⚠️ Toggle Test Partial</strong><br>
+                            Extension responds but no status data available<br>
+                            This is normal if not on a Google Meet page
+                        `;
+                    }
+                });
+            } else {
+                resultsDiv.innerHTML = `
+                    <strong>❌ Toggle Test Failed</strong><br>
+                    Extension not detected or not properly loaded
+                `;
+            }
+        }
+
+        function testStatus() {
+            const resultsDiv = document.getElementById('test-results');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                chrome.runtime.sendMessage({action: 'setEnabled', enabled: true}, function(response) {
+                    if (response && response.success) {
+                        resultsDiv.innerHTML = `
+                            <strong>✅ Status Test Successful!</strong><br>
+                            Extension communication working properly<br>
+                            Background script responding correctly
+                        `;
+                    } else {
+                        resultsDiv.innerHTML = `
+                            <strong>⚠️ Status Test Partial</strong><br>
+                            Extension responds but may not be on Google Meet page<br>
+                            Response: ${response ? response.error : 'No response'}
+                        `;
+                    }
+                });
+            } else {
+                resultsDiv.innerHTML = `
+                    <strong>❌ Status Test Failed</strong><br>
+                    Extension not detected or not properly loaded
+                `;
+            }
+        }
+
+        // Auto-check extension on page load
+        window.addEventListener('load', function() {
+            setTimeout(checkExtension, 1000);
+        });
+    </script>
+</body>
+</html>
