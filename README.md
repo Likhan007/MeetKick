@@ -7,6 +7,9 @@ A Chrome extension that automatically leaves Google Meet sessions when the parti
 - **Automatic Monitoring**: Continuously monitors the number of participants in Google Meet
 - **Smart Detection**: Uses multiple selectors to find participant count elements
 - **Auto Close**: Automatically closes the Google Meet tab when threshold is reached
+- **Customizable Settings**: 
+  - Set your own participant threshold (1-50 people)
+  - Configure wait time before meeting is considered "mature" (1-30 minutes)
 - **Manifest V3**: Built with the latest Chrome extension standards
 - **Clean UI**: Modern popup interface with status information and toggle control
 - **On/Off Toggle**: Enable or disable monitoring at any time
@@ -58,9 +61,10 @@ The extension closes the Google Meet tab using:
 
 - **Check Interval**: Every 2 seconds
 - **Initial Delay**: 3 seconds after page load to ensure Google Meet is fully loaded
-- **Stabilization Period**: 4 minutes before considering leaving (prevents premature exits)
+- **Stabilization Period**: Configurable wait time (default: 4 minutes) before considering leaving
 - **Continuous**: Runs until the call is left or the page is closed
 - **Toggle Control**: Can be enabled/disabled via popup interface
+- **Settings Control**: Configure participant threshold and wait time via popup settings
 
 ## Files Structure
 
@@ -78,12 +82,23 @@ The extension closes the Google Meet tab using:
 
 ## Configuration
 
-### Changing the Leave Threshold
+### Using the Settings Panel
 
-To modify the participant count threshold, edit the `leaveThreshold` property in `content.js`:
+The extension now includes a settings panel in the popup where you can configure:
+
+1. **Participant Threshold**: Set how many participants should trigger auto-leave (1-50)
+2. **Wait Time**: Set how many minutes to wait before considering the meeting "mature" (1-30 minutes)
+
+### Manual Configuration (Advanced)
+
+To modify settings directly in the code, edit the default values in `content.js`:
 
 ```javascript
+// Default participant threshold
 this.leaveThreshold = 5; // Change this number as needed
+
+// Default wait time in minutes
+this.minimumMeetingTime = 4 * 60 * 1000; // Change 4 to desired minutes
 ```
 
 ### Adjusting Check Frequency

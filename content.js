@@ -6,13 +6,14 @@ class GoogleMeetMonitor {
     this.isActive = true;
     this.checkInterval = null;
     this.lastParticipantCount = null;
-    this.leaveThreshold = 5;
+    this.leaveThreshold = this.getStoredThreshold();
     this.initialParticipantCount = null;
     this.hasReachedThreshold = false;
     this.meetingStartTime = Date.now();
     this.monitoringEnabled = this.getStoredState();
     this.hasLoggedNoParticipants = false;
     this.inMeeting = false;
+    this.minimumMeetingTime = this.getStoredWaitTime() * 60 * 1000; // Convert minutes to milliseconds
     this.init();
   }
 
@@ -93,6 +94,46 @@ class GoogleMeetMonitor {
       console.log(`Google Meet Auto Leave: Monitoring ${enabled ? 'ENABLED' : 'DISABLED'}`);
     } catch (error) {
       console.error('Google Meet Auto Leave: Error saving state:', error);
+    }
+  }
+
+  getStoredThreshold() {
+    try {
+      const stored = localStorage.getItem('googleMeetAutoLeave_threshold');
+      return stored === null ? 5 : parseInt(stored); // Default to 5
+    } catch (error) {
+      console.error('Google Meet Auto Leave: Error reading stored threshold:', error);
+      return 5; // Default to 5
+    }
+  }
+
+  setStoredThreshold(threshold) {
+    try {
+      localStorage.setItem('googleMeetAutoLeave_threshold', threshold.toString());
+      this.leaveThreshold = threshold;
+      console.log(`Google Meet Auto Leave: Threshold set to ${threshold}`);
+    } catch (error) {
+      console.error('Google Meet Auto Leave: Error saving threshold:', error);
+    }
+  }
+
+  getStoredWaitTime() {
+    try {
+      const stored = localStorage.getItem('googleMeetAutoLeave_waitTime');
+      return stored === null ? 4 : parseInt(stored); // Default to 4 minutes
+    } catch (error) {
+      console.error('Google Meet Auto Leave: Error reading stored wait time:', error);
+      return 4; // Default to 4 minutes
+    }
+  }
+
+  setStoredWaitTime(waitTime) {
+    try {
+      localStorage.setItem('googleMeetAutoLeave_waitTime', waitTime.toString());
+      this.minimumMeetingTime = waitTime * 60 * 1000; // Convert minutes to milliseconds
+      console.log(`Google Meet Auto Leave: Wait time set to ${waitTime} minutes`);
+    } catch (error) {
+      console.error('Google Meet Auto Leave: Error saving wait time:', error);
     }
   }
 
@@ -284,11 +325,10 @@ class GoogleMeetMonitor {
 
       // Check if we should leave the call
       if (participantCount !== null && participantCount <= this.leaveThreshold) {
-        // Only leave if we've had more participants initially and the meeting has been running for at least 4 minutes
+        // Only leave if we've had more participants initially and the meeting has been running for the configured time
         const meetingDuration = Date.now() - this.meetingStartTime;
-        const minimumMeetingTime = 4 * 60 * 1000; // 4 minutes in milliseconds
         
-        if (this.initialParticipantCount > this.leaveThreshold && meetingDuration > minimumMeetingTime) {
+        if (this.initialParticipantCount > this.leaveThreshold && meetingDuration > this.minimumMeetingTime) {
           if (!this.hasReachedThreshold) {
             console.log(`Google Meet Auto Leave: Participant count (${participantCount}) dropped to threshold (${this.leaveThreshold}). Meeting has been active for ${Math.round(meetingDuration/1000)}s. Leaving call...`);
             this.hasReachedThreshold = true;
@@ -296,8 +336,9 @@ class GoogleMeetMonitor {
           }
         } else if (this.initialParticipantCount <= this.leaveThreshold) {
           console.log(`Google Meet Auto Leave: Meeting started with ${this.initialParticipantCount} participants (≤${this.leaveThreshold}). Waiting for more participants or meeting to end naturally.`);
-        } else if (meetingDuration <= minimumMeetingTime) {
-          console.log(`Google Meet Auto Leave: Meeting too new (${Math.round(meetingDuration/1000)}s). Waiting for meeting to stabilize (4 minutes required).`);
+        } else if (meetingDuration <= this.minimumMeetingTime) {
+          const waitTimeMinutes = this.minimumMeetingTime / (60 * 1000);
+          console.log(`Google Meet Auto Leave: Meeting too new (${Math.round(meetingDuration/1000)}s). Waiting for meeting to stabilize (${waitTimeMinutes} minutes required).`);
         }
       }
 
@@ -414,5 +455,22 @@ window.addEventListener('load', () => {
 window.googleMeetAutoLeaveAPI = {
   toggleMonitoring: () => window.googleMeetMonitor?.toggleMonitoring(),
   getStatus: () => window.googleMeetMonitor?.getMonitoringStatus(),
-  setEnabled: (enabled) => window.googleMeetMonitor?.setStoredState(enabled)
+  setEnabled: (enabled) => window.googleMeetMonitor?.setStoredState(enabled),
+  getSettings: () => {
+    if (window.googleMeetMonitor) {
+      return {
+        participantThreshold: window.googleMeetMonitor.leaveThreshold,
+        waitTimeMinutes: window.googleMeetMonitor.minimumMeetingTime / (60 * 1000)
+      };
+    }
+    return {participantThreshold: 5, waitTimeMinutes: 4};
+  },
+  saveSettings: (settings) => {
+    if (window.googleMeetMonitor) {
+      window.googleMeetMonitor.setStoredThreshold(settings.participantThreshold);
+      window.googleMeetMonitor.setStoredWaitTime(settings.waitTimeMinutes);
+      return true;
+    }
+    return false;
+  }
 };

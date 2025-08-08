@@ -80,7 +80,80 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Update status when popup opens
+    // Load and display current settings
+    function loadSettings() {
+        try {
+            chrome.runtime.sendMessage({action: 'getSettings'}, function(settings) {
+                if (settings) {
+                    document.getElementById('participant-threshold').value = settings.participantThreshold || 5;
+                    document.getElementById('wait-time').value = settings.waitTimeMinutes || 4;
+                    updateSettingsDisplay();
+                }
+            });
+        } catch (error) {
+            console.error('Error loading settings:', error);
+        }
+    }
+
+    // Update the display text with current settings
+    function updateSettingsDisplay() {
+        const threshold = document.getElementById('participant-threshold').value;
+        const waitTime = document.getElementById('wait-time').value;
+        
+        document.getElementById('current-threshold').textContent = threshold;
+        document.getElementById('current-threshold-2').textContent = threshold;
+        document.getElementById('current-wait-time').textContent = waitTime;
+    }
+
+    // Handle settings save
+    document.getElementById('save-settings').addEventListener('click', function() {
+        const participantThreshold = parseInt(document.getElementById('participant-threshold').value);
+        const waitTimeMinutes = parseInt(document.getElementById('wait-time').value);
+        
+        // Validate inputs
+        if (participantThreshold < 1 || participantThreshold > 50) {
+            alert('Participant threshold must be between 1 and 50');
+            return;
+        }
+        if (waitTimeMinutes < 1 || waitTimeMinutes > 30) {
+            alert('Wait time must be between 1 and 30 minutes');
+            return;
+        }
+
+        try {
+            chrome.runtime.sendMessage({
+                action: 'saveSettings', 
+                settings: {
+                    participantThreshold: participantThreshold,
+                    waitTimeMinutes: waitTimeMinutes
+                }
+            }, function(response) {
+                if (response && response.success) {
+                    updateSettingsDisplay();
+                    // Show success feedback
+                    const saveButton = document.getElementById('save-settings');
+                    const originalText = saveButton.textContent;
+                    saveButton.textContent = '✅ Saved!';
+                    saveButton.style.background = '#45a049';
+                    setTimeout(() => {
+                        saveButton.textContent = originalText;
+                        saveButton.style.background = '#4CAF50';
+                    }, 2000);
+                } else {
+                    console.error('Error saving settings:', response ? response.error : 'Unknown error');
+                }
+            });
+        } catch (error) {
+            console.error('Error saving settings:', error);
+        }
+    });
+
+    // Update settings display when inputs change
+    document.getElementById('participant-threshold').addEventListener('input', updateSettingsDisplay);
+    document.getElementById('wait-time').addEventListener('input', updateSettingsDisplay);
+
+    // Load settings and update status when popup opens
+    loadSettings();
     updateStatus();
     
     // Update status every 2 seconds while popup is open
